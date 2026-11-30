@@ -4,6 +4,8 @@
 
 FundCast forecasts demand for student club fundraisers like donut sales, pie presales, bake sales, and merch drops. It tells you **how many units to order** and **what price to charge** so you don't sell out in 20 minutes or end up eating 80 leftover donuts.
 
+![FundCast screenshot](docs/screenshot.png)
+
 ---
 
 ## The problem
@@ -70,7 +72,8 @@ fundcast/
 ├── tests/
 │   └── forecast.test.js  # Unit tests for the model
 ├── docs/
-│   └── MODEL.md          # How the math works
+│   ├── MODEL.md          # How the math works
+│   └── screenshot.png
 └── package.json
 ```
 
