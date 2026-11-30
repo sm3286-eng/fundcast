@@ -1,0 +1,12 @@
+{
+  "name": "fundcast",
+  "version": "0.1.0",
+  "description": "Forecasts demand for student club fundraisers and recommends how much to order and what to charge.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/forecast.test.js",
+    "start": "npx --yes serve ."
+  },
+  "author": "Soha Mahapatra",
+  "license": "MIT"
+}

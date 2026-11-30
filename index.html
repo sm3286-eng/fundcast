@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FundCast · Know how much to order for your club fundraiser</title>
+  <meta name="description" content="FundCast forecasts demand for student club fundraisers and tells you how much to order and what to charge.">
+  <link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">F</span>
+        <div>
+          <h1>FundCast</h1>
+          <p class="tagline">Know how much to order before your club fundraiser.</p>
+        </div>
+      </div>
+      <button id="reset-btn" class="ghost" type="button">Reset form</button>
+    </div>
+  </header>
+
+  <main class="wrap layout">
+    <!-- ============ PLAN FORM ============ -->
+    <form id="plan-form" class="card form-card" autocomplete="off" novalidate>
+      <h2>1 · Plan your sale</h2>
+
+      <fieldset>
+        <legend>What are you selling?</legend>
+        <label class="full">Product
+          <select name="productId" id="productId"></select>
+        </label>
+        <label>Cost per unit ($)
+          <input type="number" name="unitCost" min="0" step="0.05" required>
+        </label>
+        <label>Your price ($)
+          <input type="number" name="price" min="0" step="0.25" required>
+        </label>
+        <label id="refPrice-wrap" hidden>Typical price for this item ($)
+          <input type="number" name="refPrice" min="0" step="0.25">
+        </label>
+        <label>Leftover value per unit ($)
+          <input type="number" name="salvage" min="0" step="0.25" title="What an unsold unit is still worth (e.g. a shirt you can sell later). Usually $0 for food.">
+        </label>
+        <label>Vendor sells in packs of
+          <input type="number" name="packSize" min="1" step="1" title="e.g. 12 if donuts come by the dozen">
+        </label>
+        <label>Fixed costs ($)
+          <input type="number" name="fixedCosts" min="0" step="1" title="Table fee, delivery, signage – costs that don't depend on quantity">
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Where and when?</legend>
+        <label class="full">Location
+          <select name="location" id="location"></select>
+        </label>
+        <label>Selling hours
+          <input type="number" name="hours" min="0" max="12" step="0.5">
+        </label>
+        <label>Day
+          <select name="dayOfWeek" id="dayOfWeek"></select>
+        </label>
+        <label>Time of semester
+          <select name="weekType" id="weekType"></select>
+        </label>
+        <label>Weather
+          <select name="weather" id="weather"></select>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your club and promotion</legend>
+        <label class="full">Active members selling or sharing
+          <input type="number" name="members" min="0" step="1">
+        </label>
+        <div class="checks full" id="promos"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>
+          <label class="toggle"><input type="checkbox" name="presaleEnabled" id="presaleEnabled"> Running a presale?</label>
+        </legend>
+        <div id="presale-fields" class="grid-inner" hidden>
+          <label>Presold so far
+            <input type="number" name="presaleSold" min="0" step="1">
+          </label>
+          <label>Share of total sales from presale (%)
+            <input type="number" name="presaleShare" min="5" max="100" step="5" title="If it's pickup-only, use 100%">
+          </label>
+          <label>Presale days so far
+            <input type="number" name="presaleDaysElapsed" min="0" step="1">
+          </label>
+          <label>Presale length (days)
+            <input type="number" name="presaleDaysTotal" min="0" step="1">
+          </label>
+        </div>
+      </fieldset>
+    </form>
+
+    <!-- ============ RESULTS ============ -->
+    <section class="results" aria-live="polite">
+      <div class="card hero-card">
+        <h2>2 · The recommendation</h2>
+        <div id="warning" class="warning" hidden></div>
+        <div class="hero">
+          <div>
+            <p class="eyebrow">Order</p>
+            <p class="big" id="order-qty">–</p>
+            <p class="sub" id="order-packs"></p>
+          </div>
+          <div>
+            <p class="eyebrow">Expected profit</p>
+            <p class="big" id="exp-profit">–</p>
+            <p class="sub" id="exp-revenue"></p>
+          </div>
+        </div>
+        <div class="stats">
+          <div><span class="label">Likely demand</span><span id="demand-mean">–</span><span class="hint" id="demand-range"></span></div>
+          <div><span class="label">Chance you sell out</span><span id="sellout">–</span></div>
+          <div><span class="label">Expected leftovers</span><span id="leftover">–</span></div>
+          <div><span class="label">Expected missed sales</span><span id="lost">–</span></div>
+        </div>
+        <div id="price-tip" class="tip"></div>
+      </div>
+
+      <div class="card">
+        <h3>Profit vs. how much you order</h3>
+        <div id="chart" class="chart" role="img" aria-label="Expected profit for each order quantity"></div>
+        <p class="caption">Ordering too little loses sales; ordering too much leaves waste. The dot is the sweet spot.</p>
+      </div>
+
+      <div class="card">
+        <h3>Why this number?</h3>
+        <ul id="drivers" class="drivers"></ul>
+        <p id="calibration" class="caption"></p>
+        <p id="presale-note" class="caption"></p>
+      </div>
+    </section>
+
+    <!-- ============ SALES LOG ============ -->
+    <section class="card log-card">
+      <h2>3 · After the sale: log what happened</h2>
+      <p class="caption">Each sale you log teaches FundCast how your club really sells. It saves the form above along with the result, so fill in the form for that sale first.</p>
+      <form id="log-form" class="log-form" autocomplete="off">
+        <label>Name this sale
+          <input type="text" name="label" placeholder="e.g. Fall donut sale" maxlength="60">
+        </label>
+        <label>Units actually sold
+          <input type="number" name="actualSold" min="0" step="1" required>
+        </label>
+        <label class="toggle inline"><input type="checkbox" name="soldOut"> We sold out</label>
+        <button type="submit">Save sale</button>
+      </form>
+
+      <div class="log-tools">
+        <label class="toggle inline"><input type="checkbox" id="useSamples" checked> Include demo sales from other clubs (made-up data)</label>
+        <div class="buttons">
+          <button type="button" class="ghost" id="export-btn">Export my sales</button>
+          <label class="ghost button-like">Import<input type="file" id="import-file" accept="application/json" hidden></label>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Sale</th><th>Product</th><th>Predicted</th><th>Actual</th><th>Sold out?</th><th></th></tr>
+          </thead>
+          <tbody id="log-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p>FundCast gives estimates, not guarantees. Starting assumptions are educated guesses that get better as you log real sales. Demo data is fictional. Your sales are saved only in this browser.</p>
+  </footer>
+
+  <script src="src/forecast.js"></script>
+  <script src="src/sample-data.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
